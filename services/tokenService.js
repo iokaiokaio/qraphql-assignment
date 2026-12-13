@@ -6,19 +6,20 @@ export const verifyToken = async (authHeader) => {
         return null
     }
 
-    const token = authHeader.substring(7) // remove 'Bearer ' prefix
+    const token = authHeader.slice(7).trim()
+    if (!token) return null
 
+    let decodedToken
     try {
-        const decodedToken = jwt.verify(token, process.env.JWT_ACCESS_SECRET)
-
-        const user = await getAuthUser(decodedToken.username)
-        if(!user) {
-            return null
-        }
-
-        return user
-
-    } catch (err) {
+        decodedToken = jwt.verify(token, process.env.JWT_ACCESS_SECRET)
+    } catch {
         return null
     }
+
+    if (!decodedToken || typeof decodedToken !== 'object' || typeof decodedToken.username !== 'string') {
+        return null
+    }
+
+    const user = await getAuthUser(decodedToken.username)
+    return user ? { username: user.username } : null
 }

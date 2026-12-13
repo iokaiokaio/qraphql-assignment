@@ -3,12 +3,16 @@ const WINDOW_MS = 1*60*1000
 const MAX_REQUEST = 10
 
 export const rateLimiter = (req) => {
-    const ip = req.headers['x-forwarded-for']?.split(',')[0].trim()
-                         || req.socket.remoteAddress
+    const ip = req.socket.remoteAddress
                         
     const now = Date.now()
+
+    for (const [requestIp, state] of requests) {
+        if (now >= state.resetTime) requests.delete(requestIp)
+    }
+
     let userRequests = requests.get(ip)
-    if (!userRequests || now > userRequests.resetTime) {
+    if (!userRequests || now >= userRequests.resetTime) {
         userRequests = {
             count: 0,
             resetTime: now + WINDOW_MS

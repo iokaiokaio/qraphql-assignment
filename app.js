@@ -42,28 +42,21 @@ app.use(
 
     expressMiddleware(server, {
         context: async ({ req, res }) => {
-            const isIntrospection =
-                req.body?.operationName === 'IntrospectionQuery' ||
-                req.body?.query?.includes('__schema') ||
-                req.body?.query?.includes('__type')
+            const rateLimit = rateLimiter(req)
+            res.setHeader('RateLimit-Limit', rateLimit.limit)
+            res.setHeader('RateLimit-Remaining', rateLimit.remaining)
+            res.setHeader('RateLimit-Reset', rateLimit.reset + 's')
 
-            if (!isIntrospection) {
-                const rateLimit = rateLimiter(req)
-                res.setHeader('RateLimit-Limit', rateLimit.limit)
-                res.setHeader('RateLimit-Remaining', rateLimit.remaining)
-                res.setHeader('RateLimit-Reset', rateLimit.reset + 's')
-
-                if (rateLimit.exceeded) {
-                    throw new GraphQLError(
-                        'Too many requests. Please try again later.',
-                        {
-                            extensions: {
-                                code: 'TOO_MANY_REQUESTS',
-                                http: { status: 429 }
-                            }
+            if (rateLimit.exceeded) {
+                throw new GraphQLError(
+                    'Too many requests. Please try again later.',
+                    {
+                        extensions: {
+                            code: 'TOO_MANY_REQUESTS',
+                            http: { status: 429 }
                         }
-                    )
-                }
+                    }
+                )
             }
 
             const authHeader = req.headers.authorization
@@ -78,7 +71,7 @@ app.use(
 )
 
 
-// Start HTTP and WebSocket server
+// Start the HTTP server
 await new Promise((resolve, reject) => {
     httpServer.once('error', reject)
     httpServer.listen(4000, () => {

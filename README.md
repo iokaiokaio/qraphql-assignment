@@ -1,67 +1,66 @@
 # GraphQL Todo API
 
-Diese Anwendung stellt Todo-Abfragen und -Änderungen als GraphQL-API bereit.
-Sie verwendet Apollo Server 5, Express 5 und eine MariaDB-Datenbank. Der
-GraphQL-Endpunkt ist `http://localhost:4000/graphql`. Die API verwendet HTTP;
-WebSockets und Subscriptions sind nicht eingerichtet.
+This application provides the todo queries and mutations from the REST
+assignment as a GraphQL API. It uses Apollo Server 5, Express 5, and MariaDB.
+The GraphQL endpoint is `http://localhost:4000/graphql`. The API uses HTTP;
+WebSockets and subscriptions are not configured.
 
-## Voraussetzungen und Start
+## Requirements and setup
 
 - Node.js
-- Zugriff auf die MariaDB-Datenbank aus der REST-Aufgabe
-- Eine `.env`-Datei mit den benötigten Einstellungen
+- Access to the MariaDB database from the REST assignment
+- A `.env` file containing the required settings
 
-Benötigte Umgebungsvariablen:
+Required environment variables:
 
-| Variable | Beschreibung |
+| Variable | Description |
 | --- | --- |
-| `DB_HOST` | MariaDB-Server |
-| `DB_USER` | Datenbankbenutzer |
-| `DB_PASSWORD` | Datenbankpasswort |
-| `DB_NAME` | Datenbankname, in der Aufgabe `RestApi` |
-| `JWT_ACCESS_SECRET` | Geheimer Schlüssel zum Signieren der Login-Tokens |
+| `DB_HOST` | MariaDB server |
+| `DB_USER` | Database user |
+| `DB_PASSWORD` | Database password |
+| `DB_NAME` | Database name (`RestApi` for this assignment) |
+| `JWT_ACCESS_SECRET` | Secret used to sign login tokens |
 
-Die Aufgabenstellung verlangt, die `.env`-Datei für die Abgabe einzureichen.
-Sie enthält vertrauliche Werte: Veröffentliche keine aktiven Zugangsdaten in
-einem öffentlichen Repository. Kläre bei einem öffentlichen Abgabe-Repository
-mit der Lehrperson, wie die `.env` sicher bereitgestellt werden soll.
+The assignment requires submitting the `.env` file. It contains sensitive
+values: do not publish active credentials in a public repository. If the
+submission repository is public, ask your instructor how to provide the
+`.env` file securely.
 
 ```powershell
 npm install
 npm start
 ```
 
-Für Entwicklung mit automatischem Neustart:
+For development with automatic restarts:
 
 ```powershell
 npm run dev
 ```
 
-## GraphQL-Schema
+## GraphQL schema
 
-Das Schema ist in [typedefs.js](./typedefs.js) definiert. GraphQL-Clients
-können die verfügbaren Typen und Operationen außerdem über Schema-Introspection
-anzeigen.
+The schema is defined in [typedefs.js](./typedefs.js). GraphQL clients can
+also inspect the available types and operations using schema introspection.
 
-### Todo-Daten
+### Todo fields
 
-| Feld | GraphQL-Typ | Beschreibung |
+| Field | GraphQL type | Description |
 | --- | --- | --- |
-| `id` | `ID!` | UUID des Eintrags |
-| `title` | `String!` | Titel |
-| `description` | `String` | Optionale Beschreibung |
-| `state` | `TodoState!` | Status: `todo`, `doing` oder `done` |
-| `dueDate` | `String` | Optionales Fälligkeitsdatum |
-| `createdAt` | `String!` | Erstellungszeitpunkt |
-| `updatedAt` | `String!` | Zeitpunkt der letzten Änderung |
+| `id` | `ID!` | UUID of the item |
+| `title` | `String!` | Title |
+| `description` | `String` | Optional description |
+| `state` | `TodoState!` | State: `todo`, `doing`, or `done` |
+| `dueDate` | `String` | Optional due date |
+| `createdAt` | `String!` | Creation timestamp |
+| `updatedAt` | `String!` | Last update timestamp |
 
-`dueDate` und die Zeitstempel werden als Strings übertragen. Ein Datum kann
-beispielsweise als `"2026-12-20 12:00:00"` angegeben werden.
+`dueDate` and the timestamps are returned as strings. A date can, for example,
+be provided as `"2026-12-20 12:00:00"`.
 
 ### Queries
 
-`getAllTodoItems` liefert alle Einträge, sortiert nach Erstellungszeit
-(neueste zuerst):
+`getAllTodoItems` returns all items, sorted by creation time with the newest
+first:
 
 ```graphql
 query {
@@ -77,8 +76,8 @@ query {
 }
 ```
 
-`getTodoItemById` sucht einen Eintrag anhand seiner ID. Wird kein Eintrag
-gefunden, ist das Ergebnis `null`:
+`getTodoItemById` looks up an item by its ID. If no item is found, the result
+is `null`:
 
 ```graphql
 query FindTodo($id: ID!) {
@@ -90,27 +89,27 @@ query FindTodo($id: ID!) {
 }
 ```
 
-Variablen für diese Abfrage:
+Variables for this query:
 
 ```json
 {
-  "id": "UUID-DES-TODO-EINTRAGS"
+  "id": "TODO-ITEM-UUID"
 }
 ```
 
-Die alternativen Query-Namen `getAllTodos` und `getTodoById(id: ID!)` bieten
-dieselben Funktionen.
+The alternative query names `getAllTodos` and `getTodoById(id: ID!)` provide
+the same functionality.
 
 ### Mutations
 
-`addTodoItem` legt einen Eintrag an. Der Titel ist erforderlich. Wenn kein
-Status angegeben wird, erhält der Eintrag den Status `todo`.
+`addTodoItem` creates an item. The title is required. If no state is provided,
+the item is created with the `todo` state.
 
 ```graphql
 mutation {
   addTodoItem(input: {
-    title: "GraphQL-Dokumentation schreiben"
-    description: "API und Datenbankzugriff erklären"
+    title: "Write GraphQL documentation"
+    description: "Explain the API and database access"
     state: todo
     dueDate: "2026-12-20 12:00:00"
   }) {
@@ -122,14 +121,13 @@ mutation {
 }
 ```
 
-`updateTodoItem` ändert die angegebenen Felder eines Eintrags. Nicht
-übermittelte Felder bleiben unverändert. Für eine unbekannte ID ist das
-Ergebnis `null`.
+`updateTodoItem` changes the fields provided for an item. Fields not included
+in the input remain unchanged. The result is `null` if the ID does not exist.
 
 ```graphql
 mutation {
   updateTodoItem(
-    id: "UUID-DES-TODO-EINTRAGS"
+    id: "TODO-ITEM-UUID"
     input: { state: done }
   ) {
     id
@@ -140,26 +138,26 @@ mutation {
 }
 ```
 
-`deleteTodoItem` löscht einen Eintrag. Das Ergebnis ist `true`, wenn ein
-Eintrag gelöscht wurde, ansonsten `false`.
+`deleteTodoItem` deletes an item. The result is `true` if an item was deleted,
+and `false` otherwise.
 
 ```graphql
 mutation {
-  deleteTodoItem(id: "UUID-DES-TODO-EINTRAGS")
+  deleteTodoItem(id: "TODO-ITEM-UUID")
 }
 ```
 
-Zusätzlich sind die gleichwertigen Mutations-Aliase `createTodo`,
-`updateTodo` und `deleteTodo` verfügbar.
+The equivalent mutation aliases `createTodo`, `updateTodo`, and `deleteTodo`
+are also available.
 
 ### Login
 
-`login` authentifiziert einen Benutzernamen und ein Passwort und liefert bei
-erfolgreicher Anmeldung ein Bearer-Token:
+`login` authenticates a username and password and returns a Bearer token when
+authentication succeeds:
 
 ```graphql
 mutation {
-  login(username: "benutzername", password: "passwort") {
+  login(username: "username", password: "password") {
     username
     access_token
     token_type
@@ -168,33 +166,33 @@ mutation {
 }
 ```
 
-Ein Token kann bei HTTP-Anfragen im Header `Authorization` mitgeschickt werden:
+Send the token in the `Authorization` header of HTTP requests:
 
 ```text
 Authorization: Bearer <access_token>
 ```
 
-## Datenbank und Projektstruktur
+## Database and project structure
 
-Die Todo-Resolver in [resolvers.js](./resolvers.js) rufen die Funktionen in
-[databases/todoitemsdb.js](./databases/todoitemsdb.js) auf. Diese lesen und
-ändern die vorhandene MariaDB-Tabelle `todoitems` mit den Spalten `id`,
-`title`, `description`, `state`, `dueDate`, `createdAt` und `updatedAt`.
+The todo resolvers in [resolvers.js](./resolvers.js) call the functions in
+[databases/todoitemsdb.js](./databases/todoitemsdb.js). These functions read
+and update the existing MariaDB `todoitems` table, which contains the columns
+`id`, `title`, `description`, `state`, `dueDate`, `createdAt`, and `updatedAt`.
 
-Die Verbindungseinstellungen werden in
-[databases/mariadb.js](./databases/mariadb.js) aus `.env` gelesen. Die
-GraphQL-Typen und Eingaben stehen in [typedefs.js](./typedefs.js); der HTTP-
-Server und die Apollo-Integration befinden sich in [app.js](./app.js).
+Connection settings are loaded from `.env` in
+[databases/mariadb.js](./databases/mariadb.js). GraphQL types and inputs are
+defined in [typedefs.js](./typedefs.js); the HTTP server and Apollo integration
+are in [app.js](./app.js).
 
 ## Tests
 
-Alle Tests:
+Run all tests:
 
 ```powershell
 npm test
 ```
 
-Nur die API- oder Unit-Tests:
+Run only the API tests or unit tests:
 
 ```powershell
 npm run test:api

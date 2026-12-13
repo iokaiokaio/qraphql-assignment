@@ -21,7 +21,11 @@ describe('GraphQL API', () => {
             try {
                 await request(API_URL)
                     .post('/graphql')
-                    .send({ query: '{ __typename }' });
+                    .send({ query: '{ __typename }' })
+                    .expect(200)
+                    .expect(response => {
+                        assert.equal(response.body.data.__typename, 'Query');
+                    });
 
                 ready = true;
                 break;
@@ -49,5 +53,10 @@ describe('GraphQL API', () => {
 
         // The API should return a successful HTTP response
         assert.equal(response.status, 200);
+        assert.deepEqual(response.body, {
+            data: {
+                __typename: 'Query'
+            }
+        });
     });
 });

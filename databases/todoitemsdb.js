@@ -107,13 +107,13 @@ export const updateTodoItem = async (id, input) => {
 
         fields.push('updatedAt = NOW()')
         values.push(id)
-        const result = await conn.query(
+        await conn.query(
             `UPDATE todoitems SET ${fields.join(', ')} WHERE id = ?`,
             values
         )
-        if (result.affectedRows === 0) return null
         await conn.commit()
 
+        // Read back the row to distinguish an unchanged update from a missing ID.
         return await getTodoItemById(id)
     } catch (error) {
         console.error('Database error:', error)
